@@ -6,7 +6,7 @@
   'use strict';
 
   const state = {
-    viewId: 'shadows', // 'scatter' | 'lattice3d' | 'vector' | 'predictor' | 'zeta' | 'formulas' | 'theories' | 'shadows'
+    viewId: 'spirals', // 'scatter' | 'lattice3d' | 'vector' | 'predictor' | 'zeta' | 'formulas' | 'theories' | 'shadows' | 'spirals'
     maxN: 113,
     selectedN: 127,
     hoveredN: null,
@@ -29,7 +29,65 @@
     formulas: FormulasView.create(),
     theories: TheoriesView.create(),
     shadows: ShadowsView.create(),
+    spirals: SpiralsView.create(),
   };
+
+  // Famous mathematical gems for the "✦ Gem" discovery tour
+  const NUMBER_GEMS = [
+    { n: 1729, note: 'Hardy–Ramanujan taxicab number: smallest sum of two cubes in 2 ways (1³+12³ = 9³+10³) = 7 × 13 × 19.' },
+    { n: 2520, note: 'Smallest integer divisible by every number 1 through 10 (2³ × 3² × 5 × 7).' },
+    { n: 127, note: 'Mersenne prime (2⁷ − 1) sitting at the end of the famous 14-integer gap after 113.' },
+    { n: 41, note: 'Seed of Euler’s prime polynomial k² + k + 41, which hits 40 consecutive primes!' },
+    { n: 2310, note: '5th primorial (2 × 3 × 5 × 7 × 11) — product of the first 5 primes.' },
+    { n: 496, note: '3rd perfect number (2⁴ × 31): equals the sum of its proper divisors.' },
+    { n: 360, note: 'Highly composite champion with 24 divisors (2³ × 3² × 5) — why a circle has 360°.' },
+    { n: 8191, note: 'Mersenne prime (2¹³ − 1) — a solitary prime bell!' },
+    { n: 60, note: 'Superior highly composite Babylonian base (2² × 3 × 5) — sounds like a warm C-major triad!' },
+    { n: 5040, note: '7! = 2⁴ × 3² × 5 × 7 — Plato’s favorite number with 60 divisors.' },
+  ];
+  let gemIdx = 0;
+
+  /**
+   * Smart query parser for the Inspector: accepts plain integers ("360"),
+   * nth-prime notation ("p25", "P100"), or prime-power expressions ("2^3 * 3^2").
+   */
+  function parseNumberQuery(raw) {
+    const s = String(raw || '').trim();
+    if (!s) return null;
+
+    // nth prime syntax: p100 or P25
+    const pMatch = s.match(/^[pP]\s*(\d+)$/);
+    if (pMatch) {
+      const k = Number(pMatch[1]);
+      if (k >= 1 && k <= 1754) return PrimeMath.getNthPrime(k);
+      return null;
+    }
+
+    // Safe arithmetic factorization expression: digits, ^, *, ×, x, spaces
+    if (/^[\d\s*^×x]+$/i.test(s) && /[*^×x]/i.test(s)) {
+      const parts = s.split(/[*×x]/i).map((t) => t.trim()).filter(Boolean);
+      let prod = 1;
+      for (const part of parts) {
+        if (part.includes('^')) {
+          const [bStr, eStr] = part.split('^');
+          const b = Number(bStr.trim());
+          const e = Number(eStr.trim());
+          if (!Number.isFinite(b) || !Number.isFinite(e) || e < 0 || e > 20) return null;
+          prod *= Math.pow(b, e);
+        } else {
+          const v = Number(part);
+          if (!Number.isFinite(v)) return null;
+          prod *= v;
+        }
+        if (prod > PrimeMath.MAX_LIMIT) return PrimeMath.MAX_LIMIT;
+      }
+      return Math.round(prod);
+    }
+
+    const num = Number(s);
+    if (Number.isFinite(num) && num >= 1) return Math.round(num);
+    return null;
+  }
 
   const $ = (id) => document.getElementById(id);
 
@@ -192,6 +250,7 @@
         state.sweepAccumulator -= inc;
         state.sweepN = Math.min(state.maxN, (state.sweepN || 1) + inc);
         state.selectedN = state.sweepN;
+        PrimeAudio.playNumber(state.sweepN, { duration: 0.16 });
         syncInspector();
         updateSweepUI();
       }
@@ -360,13 +419,35 @@
     requestRender();
   }
 
-  function jumpToNumber(n) {
+  function jumpToNumber(n, gemNote = null) {
     const clamped = Math.max(1, Math.min(PrimeMath.MAX_LIMIT, Math.round(n)));
-    if (clamped > state.maxN && state.viewId !== 'predictor' && state.viewId !== 'zeta') {
+    if (
+      clamped > state.maxN &&
+      state.viewId !== 'predictor' &&
+      state.viewId !== 'zeta' &&
+      state.viewId !== 'formulas' &&
+      state.viewId !== 'theories' &&
+      state.viewId !== 'shadows' &&
+      state.viewId !== 'spirals'
+    ) {
       setMaxN(clamped);
     }
     state.selectedN = clamped;
     $('jump-input').value = String(clamped);
+    const factEl = $('insp-gem-fact');
+    if (gemNote) {
+      factEl.textContent = gemNote;
+      factEl.hidden = false;
+    } else {
+      const matchedGem = NUMBER_GEMS.find((g) => g.n === clamped);
+      if (matchedGem) {
+        factEl.textContent = matchedGem.note;
+        factEl.hidden = false;
+      } else {
+        factEl.hidden = true;
+      }
+    }
+    PrimeAudio.playNumber(clamped, { force: true });
     syncInspector();
     requestRender();
   }
@@ -461,6 +542,7 @@
       formulas: '',
       theories: '',
       shadows: '',
+      spirals: 'Scroll to zoom · Drag to pan · Watch 20 galactic arms morph into 280 arms as you zoom Polar Primes, or switch to Ulam / Sacks!',
     };
     $('canvas-hint').textContent = hints[viewId];
 
@@ -523,6 +605,7 @@
     if (hit) {
       if (state.hoveredN !== hit.n) {
         state.hoveredN = hit.n;
+        PrimeAudio.playNumber(hit.n, { duration: 0.2 });
         syncInspector();
         requestRender();
       }
@@ -550,10 +633,7 @@
     if (!wasDrag) {
       const hit = activeView.hitTest(mx, my, state);
       if (hit) {
-        state.selectedN = hit.n;
-        $('jump-input').value = String(hit.n);
-        syncInspector();
-        requestRender();
+        jumpToNumber(hit.n);
       }
     }
   });
@@ -611,10 +691,34 @@
 
   $('jump-form').addEventListener('submit', (e) => {
     e.preventDefault();
-    const val = Number($('jump-input').value);
-    if (Number.isFinite(val) && val >= 1) {
-      jumpToNumber(val);
+    const parsed = parseNumberQuery($('jump-input').value);
+    if (parsed !== null) {
+      jumpToNumber(parsed);
     }
+  });
+
+  $('btn-gem').addEventListener('click', () => {
+    const gem = NUMBER_GEMS[gemIdx % NUMBER_GEMS.length];
+    gemIdx++;
+    jumpToNumber(gem.n, gem.note);
+  });
+
+  $('btn-play-chord').addEventListener('click', () => {
+    if (!PrimeAudio.isEnabled()) {
+      PrimeAudio.toggle();
+      $('btn-sound').textContent = '♪ Sound: On';
+      $('btn-sound').setAttribute('aria-pressed', 'true');
+      $('btn-sound').classList.add('is-active');
+    }
+    PrimeAudio.playNumber(state.selectedN, { force: true, duration: 0.48 });
+  });
+
+  $('btn-sound').addEventListener('click', (e) => {
+    const on = PrimeAudio.toggle();
+    e.currentTarget.textContent = on ? '♪ Sound: On' : '♪ Sound: Off';
+    e.currentTarget.setAttribute('aria-pressed', String(on));
+    e.currentTarget.classList.toggle('is-active', on);
+    if (on) PrimeAudio.playNumber(state.selectedN, { force: true, duration: 0.42 });
   });
 
   $('btn-prev-n').addEventListener('click', () => jumpToNumber(Math.max(1, state.selectedN - 1)));
@@ -857,6 +961,39 @@
     }
   });
 
+  // View 9 (Prime Spirals) Controls
+  function setSpiralCount(val) {
+    const clamped = Math.max(500, Math.min(35000, Math.round(val)));
+    views.spirals.opts.count = clamped;
+    const slider = $('spiral-count');
+    slider.value = String(clamped);
+    $('spiral-count-val').textContent = clamped.toLocaleString();
+    updateRangeProgress(slider);
+    requestRender();
+  }
+
+  $('spiral-mode').addEventListener('change', (e) => {
+    views.spirals.opts.mode = e.target.value;
+    views.spirals.resetCamera();
+    requestRender();
+  });
+  $('spiral-count').addEventListener('input', (e) => setSpiralCount(Number(e.target.value)));
+  document.querySelectorAll('.preset-sp').forEach((btn) => {
+    btn.addEventListener('click', () => setSpiralCount(Number(btn.dataset.sp)));
+  });
+  $('spiral-color').addEventListener('change', (e) => {
+    views.spirals.opts.colorBy = e.target.value;
+    requestRender();
+  });
+  $('spiral-euler').addEventListener('change', (e) => {
+    views.spirals.opts.showEulerPoly = e.target.checked;
+    requestRender();
+  });
+  $('spiral-composites').addEventListener('change', (e) => {
+    views.spirals.opts.showComposites = e.target.checked;
+    requestRender();
+  });
+
   // View 2 (3D Lattice) Controls
   const axisPrimeChoices = [2, 3, 5, 7, 11, 13, 17, 19];
   ['lattice-px', 'lattice-py', 'lattice-pz'].forEach((id, idx) => {
@@ -989,6 +1126,7 @@
     else if (e.key === '6') switchView('formulas');
     else if (e.key === '7') switchView('theories');
     else if (e.key === '8') switchView('shadows');
+    else if (e.key === '9') switchView('spirals');
     else if (e.key === 'ArrowRight') jumpToNumber(Math.min(state.maxN, state.selectedN + 1));
     else if (e.key === 'ArrowLeft') jumpToNumber(Math.max(1, state.selectedN - 1));
     else if (e.key === 'r' || e.key === 'R') {
@@ -1015,8 +1153,9 @@
   updateRangeProgress($('th-bias-primes'));
   updateRangeProgress($('th-gaps-primes'));
   updateRangeProgress($('sh-zeros-range'));
+  updateRangeProgress($('spiral-count'));
   buildQuickPrimes();
   applyTheme();
-  switchView('shadows');
+  switchView('spirals');
   resizeCanvas();
 })();

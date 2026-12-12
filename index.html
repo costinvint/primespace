@@ -92,17 +92,28 @@
         </button>
         <button
           type="button"
-          class="view-tab is-active"
+          class="view-tab"
           role="tab"
-          aria-selected="true"
+          aria-selected="false"
           data-view="shadows"
         >
           <span>Shadows &amp; Langlands</span>
           <span class="tab-key" aria-hidden="true">8</span>
         </button>
+        <button
+          type="button"
+          class="view-tab is-active"
+          role="tab"
+          aria-selected="true"
+          data-view="spirals"
+        >
+          <span>Prime Spirals</span>
+          <span class="tab-key" aria-hidden="true">9</span>
+        </button>
       </nav>
 
       <div class="top-actions">
+        <button type="button" id="btn-sound" class="btn" aria-pressed="false" title="Toggle Just-Intonation prime factorization synth">♪ Sound: Off</button>
         <button type="button" id="btn-sweep" class="btn" aria-pressed="false">Animate 1→N</button>
         <button type="button" id="btn-theme" class="btn">Theme: Auto</button>
         <button type="button" id="btn-export" class="btn">Export PNG</button>
@@ -537,22 +548,27 @@
         <section class="card" aria-label="Number inspector">
           <div class="card-header">
             <h2 class="card-title">Number Inspector</h2>
-            <span id="insp-badge" class="insp-badge">Composite</span>
+            <div class="insp-header-right">
+              <button type="button" id="btn-gem" class="btn btn-mini" title="Jump to a famous mathematical gem">✦ Gem</button>
+              <button type="button" id="btn-play-chord" class="btn btn-mini" title="Play this number's Just-Intonation prime chord">♪</button>
+              <span id="insp-badge" class="insp-badge">Composite</span>
+            </div>
           </div>
 
-          <form id="jump-form" class="jump-row" aria-label="Inspect a specific integer">
+          <form id="jump-form" class="jump-row" aria-label="Inspect a specific integer, nth prime, or factorization">
             <button type="button" id="btn-prev-n" class="btn btn-icon" title="Previous integer (←)" aria-label="Previous integer">‹</button>
             <input
-              type="number"
+              type="text"
               id="jump-input"
-              min="1"
-              max="10000"
               value="60"
-              aria-label="Integer n to inspect"
+              placeholder="60, p25, 2^3*3"
+              aria-label="Integer n, nth prime like p25, or expression like 2^3*3"
             >
             <button type="button" id="btn-next-n" class="btn btn-icon" title="Next integer (→)" aria-label="Next integer">›</button>
             <button type="submit" class="btn">Go</button>
           </form>
+
+          <p id="insp-gem-fact" class="gem-fact" hidden></p>
 
           <div class="inspector-hero">
             <span id="insp-number" class="insp-number mono">60</span>
@@ -827,13 +843,54 @@
           </div>
 
           <!-- Shadows & Langlands Options -->
-          <div class="view-opts" data-view-opts="shadows">
+          <div class="view-opts" data-view-opts="shadows" hidden>
             <p class="muted-note" style="margin: 0 0 8px;">
               Explores the core math from <strong>"Numbers Are Just Shadows"</strong> live in your browser:
             </p>
             <p class="muted-note" style="margin: 0;">
               Diagonalize a real <code>28×28</code> complex Hermitian GUE matrix to compare with 250 ζ zeros, or watch elliptic curve <code>11.a</code> match modular form <code>11.2.a.a</code> across all 46 primes ≤ 199.
             </p>
+          </div>
+
+          <!-- Prime Spirals Options -->
+          <div class="view-opts" data-view-opts="spirals">
+            <div class="control-row" style="margin-bottom: 10px;">
+              <label class="control-label" for="spiral-mode">Spiral Geometry</label>
+              <select id="spiral-mode">
+                <option value="polar" selected>Polar Prime Arms (r = p, θ = p rad)</option>
+                <option value="ulam">Ulam Square Spiral (1963)</option>
+                <option value="sacks">Sacks Archimedean Spiral (r = √n)</option>
+              </select>
+            </div>
+            <div class="control-row" style="margin-bottom: 10px;">
+              <div class="control-inline">
+                <label class="control-label" for="spiral-count">Density / Limit</label>
+                <span id="spiral-count-val" class="mono control-label">6,000</span>
+              </div>
+              <input type="range" id="spiral-count" min="500" max="35000" step="500" value="6000">
+              <div class="preset-row">
+                <button type="button" class="btn preset-sp" data-sp="1000">1k</button>
+                <button type="button" class="btn preset-sp" data-sp="6000">6k</button>
+                <button type="button" class="btn preset-sp" data-sp="20000">20k</button>
+                <button type="button" class="btn preset-sp" data-sp="35000">35k</button>
+              </div>
+            </div>
+            <div class="control-row" style="margin-bottom: 10px;">
+              <label class="control-label" for="spiral-color">Color Primes By</label>
+              <select id="spiral-color">
+                <option value="mod6" selected>p mod 6 (cyan 1 mod 6 vs gold 5 mod 6)</option>
+                <option value="gap">Incoming Prime Gap (green = twin!)</option>
+                <option value="gold">Classic Gold</option>
+              </select>
+            </div>
+            <label class="check-label" style="margin-bottom: 6px;">
+              <input type="checkbox" id="spiral-euler" checked>
+              <span>Highlight Euler’s k² + k + 41 (Ulam &amp; Sacks)</span>
+            </label>
+            <label class="check-label">
+              <input type="checkbox" id="spiral-composites">
+              <span>Show composite lattice (Ulam ≤ 10k)</span>
+            </label>
           </div>
         </section>
       </aside>
@@ -843,6 +900,7 @@
   <script defer src="js/math.js"></script>
   <script defer src="js/theories-math.js"></script>
   <script defer src="js/shadows-math.js"></script>
+  <script defer src="js/audio.js"></script>
   <script defer src="js/views/scatter.js"></script>
   <script defer src="js/views/lattice3d.js"></script>
   <script defer src="js/views/vector.js"></script>
@@ -851,6 +909,7 @@
   <script defer src="js/views/formulas.js"></script>
   <script defer src="js/views/theories.js"></script>
   <script defer src="js/views/shadows.js"></script>
+  <script defer src="js/views/spirals.js"></script>
   <script defer src="js/inspector.js"></script>
   <script defer src="js/app.js"></script>
 </body>
