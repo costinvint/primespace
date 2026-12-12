@@ -608,6 +608,17 @@ window.ScatterView = (() => {
       zoomBy(factor, normX, normY);
     }
 
+    function getCamera() {
+      return { zoomX: cam.zoomX, zoomY: cam.zoomY, panX: cam.panX, panY: cam.panY };
+    }
+
+    function setCamera(next) {
+      if (next.zoomX != null) cam.zoomX = next.zoomX;
+      if (next.zoomY != null) cam.zoomY = next.zoomY;
+      if (next.panX != null) cam.panX = next.panX;
+      if (next.panY != null) cam.panY = next.panY;
+    }
+
     return {
       id: 'scatter',
       opts,
@@ -615,6 +626,8 @@ window.ScatterView = (() => {
       hitTest,
       resetCamera,
       zoomBy,
+      getCamera,
+      setCamera,
       onPointerDown,
       onPointerMove,
       onPointerUp,

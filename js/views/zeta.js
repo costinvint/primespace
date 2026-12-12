@@ -657,6 +657,15 @@ window.ZetaView = (() => {
       zoomBy(factor);
     }
 
+    function getCamera() {
+      return { zoom: cam.zoom, panX: cam.panX };
+    }
+
+    function setCamera(next) {
+      if (next.zoom != null) cam.zoom = next.zoom;
+      if (next.panX != null) cam.panX = next.panX;
+    }
+
     return {
       id: 'zeta',
       opts,
@@ -664,6 +673,8 @@ window.ZetaView = (() => {
       hitTest,
       resetCamera,
       zoomBy,
+      getCamera,
+      setCamera,
       onPointerDown,
       onPointerMove,
       onPointerUp,

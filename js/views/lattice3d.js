@@ -421,6 +421,17 @@ window.Lattice3DView = (() => {
       zoomBy(factor);
     }
 
+    function getCamera() {
+      return { yaw: cam.yaw, pitch: cam.pitch, distance: cam.distance, zoom: cam.zoom };
+    }
+
+    function setCamera(next) {
+      if (next.yaw != null) cam.yaw = next.yaw;
+      if (next.pitch != null) cam.pitch = next.pitch;
+      if (next.distance != null) cam.distance = next.distance;
+      if (next.zoom != null) cam.zoom = next.zoom;
+    }
+
     return {
       id: 'lattice3d',
       opts,
@@ -428,6 +439,8 @@ window.Lattice3DView = (() => {
       hitTest,
       resetCamera,
       zoomBy,
+      getCamera,
+      setCamera,
       onPointerDown,
       onPointerMove,
       onPointerUp,

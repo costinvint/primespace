@@ -273,6 +273,9 @@
       }
     }
 
+    // Advance Story Director camera choreography if playing
+    const storyTicked = story.tick(dt);
+
     const activeView = views[state.viewId];
     const theme = getCanvasTheme();
 
@@ -282,25 +285,20 @@
           jumpToNumber(p);
         },
       });
-      return;
-    }
-
-    if (state.viewId === 'theories') {
+    } else if (state.viewId === 'theories') {
       activeView.renderPanel(theoriesDom, theme);
-      return;
-    }
-
-    if (state.viewId === 'shadows') {
+    } else if (state.viewId === 'shadows') {
       activeView.renderPanel(shadowsDom, theme);
-      return;
+    } else {
+      activeView.render(ctx, cssWidth, cssHeight, state, theme, dt);
     }
 
-    activeView.render(ctx, cssWidth, cssHeight, state, theme, dt);
-
-    // Keep animating if 3D auto-rotate, sweep, or zeta zeros animation is running
+    // Keep animating if 3D auto-rotate, sweep, zeta zeros animation, or story playback is running
     if (
       state.isSweeping ||
       state.isAnimatingZeros ||
+      storyTicked ||
+      story.isPlaying() ||
       (state.viewId === 'lattice3d' && views.lattice3d.opts.autoRotate)
     ) {
       requestRender();
@@ -504,8 +502,11 @@
     }
   }
 
-  function switchView(viewId) {
+  function switchView(viewId, { fromStory = false } = {}) {
     if (!views[viewId]) return;
+    if (!fromStory && story.isActive()) {
+      story.stop();
+    }
     state.viewId = viewId;
 
     // Update tablist ARIA states
@@ -1118,6 +1119,12 @@
   // Keyboard shortcuts
   window.addEventListener('keydown', (e) => {
     if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+    if (story.isActive()) {
+      if (e.key === 'ArrowRight') { e.preventDefault(); story.next(); return; }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); story.prev(); return; }
+      if (e.key === ' ') { e.preventDefault(); story.togglePlay(); return; }
+      if (e.key === 'Escape') { e.preventDefault(); story.stop(); return; }
+    }
     if (e.key === '1') switchView('scatter');
     else if (e.key === '2') switchView('lattice3d');
     else if (e.key === '3') switchView('vector');
@@ -1137,11 +1144,98 @@
     }
   });
 
+  // =========================================================================
+  // Cinematic Guided Story Director Wiring
+  // =========================================================================
+  const storyVeil = $('story-cut-veil');
+
+  function syncStoryUI(snap) {
+    const hud = $('story-hud');
+    const topBtn = $('btn-story');
+    hud.hidden = !snap.active;
+    topBtn.setAttribute('aria-pressed', String(snap.active));
+    topBtn.textContent = snap.active ? '❚❚ Story Active' : '▶ Story Mode';
+
+    if (!snap.active) return;
+
+    $('story-chapter').textContent = snap.cut.chapter;
+    $('story-counter').textContent = `${snap.cutIndex + 1} / ${snap.totalCuts}`;
+    $('story-title').textContent = snap.cut.title;
+    $('story-caption').textContent = snap.cut.caption;
+    $('story-look').textContent = `👁 Focus: ${snap.cut.lookAt}`;
+    $('story-progress-fill').style.width = `${(snap.progress * 100).toFixed(1)}%`;
+
+    $('btn-story-play').textContent = snap.playing ? '❚❚ Pause' : '▶ Play';
+    $('btn-story-prev').disabled = snap.cutIndex === 0;
+    $('btn-story-next').textContent = snap.cutIndex === snap.totalCuts - 1 ? 'Replay ↺' : 'Next ›';
+
+    const dotsWrap = $('story-dots');
+    if (dotsWrap.childElementCount !== snap.totalCuts) {
+      dotsWrap.innerHTML = '';
+      snap.cuts.forEach((c, idx) => {
+        const d = document.createElement('button');
+        d.type = 'button';
+        d.className = 'story-dot';
+        d.title = `Cut ${idx + 1}: ${c.title}`;
+        d.setAttribute('aria-label', `Jump to cut ${idx + 1}: ${c.title}`);
+        d.addEventListener('click', () => story.jumpTo(idx));
+        dotsWrap.appendChild(d);
+      });
+    }
+    Array.from(dotsWrap.children).forEach((el, idx) => {
+      el.classList.toggle('is-current', idx === snap.cutIndex);
+      el.classList.toggle('is-done', idx < snap.cutIndex);
+    });
+  }
+
+  const story = PrimeStory.create({
+    views,
+    switchView,
+    setMaxN,
+    setZetaZeros,
+    setSelectedN(n) {
+      state.selectedN = n;
+      $('jump-input').value = String(n);
+      PrimeAudio.playNumber(n, { duration: 0.25 });
+      syncInspector();
+    },
+    setCinemaMode(on) {
+      document.body.classList.toggle('is-cinema', on);
+      requestAnimationFrame(() => resizeCanvas());
+    },
+    triggerCutFlash() {
+      storyVeil.classList.add('is-flash');
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          storyVeil.classList.remove('is-flash');
+        });
+      });
+    },
+    updateProgressBar(p) {
+      $('story-progress-fill').style.width = `${(p * 100).toFixed(1)}%`;
+    },
+    syncStoryUI,
+    requestRender,
+  });
+
+  $('btn-story').addEventListener('click', () => {
+    if (story.isActive()) story.stop();
+    else story.start(0);
+  });
+  $('btn-story-exit').addEventListener('click', () => story.stop());
+  $('btn-story-prev').addEventListener('click', () => story.prev());
+  $('btn-story-play').addEventListener('click', () => story.togglePlay());
+  $('btn-story-next').addEventListener('click', () => {
+    const snap = story.getSnapshot();
+    if (snap.cutIndex === snap.totalCuts - 1) story.jumpTo(0);
+    else story.next();
+  });
+
   // Resize observer for crisp canvas layout
   const ro = new ResizeObserver(() => resizeCanvas());
   ro.observe(stageEl);
 
-  // Initial bootstrap
+  // Initial bootstrap — launch cleanly into Guided Story Mode Cut 1 (with 1-click Explore Freely)
   $('range-max-n').value = String(state.maxN);
   $('input-max-n').value = String(state.maxN);
   $('jump-input').value = String(state.selectedN);
@@ -1156,6 +1250,6 @@
   updateRangeProgress($('spiral-count'));
   buildQuickPrimes();
   applyTheme();
-  switchView('spirals');
   resizeCanvas();
+  story.start(0);
 })();

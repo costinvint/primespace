@@ -113,6 +113,7 @@
       </nav>
 
       <div class="top-actions">
+        <button type="button" id="btn-story" class="btn btn-primary" aria-pressed="false" title="Launch 8-cut guided visual story with choreographed camera">▶ Story Mode</button>
         <button type="button" id="btn-sound" class="btn" aria-pressed="false" title="Toggle Just-Intonation prime factorization synth">♪ Sound: Off</button>
         <button type="button" id="btn-sweep" class="btn" aria-pressed="false">Animate 1→N</button>
         <button type="button" id="btn-theme" class="btn">Theme: Auto</button>
@@ -503,6 +504,36 @@
 
               <div id="shadows-readout" class="theory-readout"></div>
             </article>
+          </div>
+        </div>
+
+        <!-- Subtle Editorial Cut Transition Veil -->
+        <div id="story-cut-veil" class="story-cut-veil" aria-hidden="true"></div>
+
+        <!-- Floating Cinema Story Director HUD -->
+        <div id="story-hud" class="story-hud" hidden role="region" aria-label="Guided story controls">
+          <div class="story-progress-track" aria-hidden="true">
+            <div id="story-progress-fill" class="story-progress-fill"></div>
+          </div>
+          <div class="story-hud-top">
+            <div class="story-meta">
+              <span id="story-chapter" class="story-chapter mono">ACT I</span>
+              <span id="story-counter" class="story-counter mono">1 / 8</span>
+            </div>
+            <div id="story-dots" class="story-dots" role="group" aria-label="Story cuts"></div>
+            <button type="button" id="btn-story-exit" class="btn btn-mini" title="Exit Story Mode and explore freely (Esc)">Explore Freely ✕</button>
+          </div>
+          <div class="story-body">
+            <div class="story-copy">
+              <h2 id="story-title" class="story-title">Every Number Has a Prime DNA</h2>
+              <p id="story-caption" class="story-caption"></p>
+              <div id="story-look" class="story-look"></div>
+            </div>
+            <div class="story-controls">
+              <button type="button" id="btn-story-prev" class="btn" aria-label="Previous cut">‹ Prev</button>
+              <button type="button" id="btn-story-play" class="btn btn-primary" aria-label="Pause or play story">❚❚ Pause</button>
+              <button type="button" id="btn-story-next" class="btn" aria-label="Next cut">Next ›</button>
+            </div>
           </div>
         </div>
       </section>
@@ -910,6 +941,7 @@
   <script defer src="js/views/theories.js"></script>
   <script defer src="js/views/shadows.js"></script>
   <script defer src="js/views/spirals.js"></script>
+  <script defer src="js/story.js"></script>
   <script defer src="js/inspector.js"></script>
   <script defer src="js/app.js"></script>
 </body>

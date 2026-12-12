@@ -618,6 +618,15 @@ window.PredictorView = (() => {
       zoomBy(factor);
     }
 
+    function getCamera() {
+      return { panCols: cam.panCols, zoom: cam.zoom };
+    }
+
+    function setCamera(next) {
+      if (next.panCols != null) cam.panCols = next.panCols;
+      if (next.zoom != null) cam.zoom = next.zoom;
+    }
+
     return {
       id: 'predictor',
       opts,
@@ -626,6 +635,8 @@ window.PredictorView = (() => {
       getPrediction,
       resetCamera,
       zoomBy,
+      getCamera,
+      setCamera,
       onPointerDown,
       onPointerMove,
       onPointerUp,

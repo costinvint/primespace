@@ -1,6 +1,6 @@
 # PrimeSpace
 
-Zero-setup interactive web explorer for plotting integers by their prime factorizations, projecting periodic prime-factor waves to predict the next prime, visualizing Riemann zeta harmonics, and comparing $f(n) = p_n$ prime formulas.
+Zero-setup interactive web explorer — featuring an **8-Cut Guided Story Mode** with choreographed camera moves, plus 9 free-explore labs for plotting integers by their prime factorizations, projecting periodic prime-factor waves to predict the next prime, visualizing Riemann zeta harmonics, Langlands duality, and prime spirals.
 
 ## Views
 

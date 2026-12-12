@@ -394,6 +394,16 @@ window.SpiralsView = (() => {
       zoomBy(factor, mx, my, width, height);
     }
 
+    function getCamera() {
+      return { zoom: cam.zoom, panX: cam.panX, panY: cam.panY };
+    }
+
+    function setCamera(next) {
+      if (next.zoom != null) cam.zoom = next.zoom;
+      if (next.panX != null) cam.panX = next.panX;
+      if (next.panY != null) cam.panY = next.panY;
+    }
+
     return {
       id: 'spirals',
       opts,
@@ -401,6 +411,8 @@ window.SpiralsView = (() => {
       hitTest,
       resetCamera,
       zoomBy,
+      getCamera,
+      setCamera,
       onPointerDown,
       onPointerMove,
       onPointerUp,
