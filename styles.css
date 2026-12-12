@@ -1142,8 +1142,134 @@ input[type="range"] {
   padding-top: 4px;
 }
 
+/* =========================================================================
+ * Tab 7: Frontier Prime Theories Observatory
+ * ========================================================================= */
+.theories-stage {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  background: var(--bg-page);
+  padding: 16px 18px;
+  scrollbar-width: thin;
+}
+
+.theories-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.theory-pills {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.theory-pill {
+  appearance: none;
+  text-align: left;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 11px;
+  color: var(--text-primary);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  transition: border-color 0.15s ease, transform 0.12s ease;
+}
+
+.theory-pill:hover {
+  border-color: var(--accent);
+}
+
+.theory-pill.is-active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+  background: var(--bg-elevated);
+}
+
+.theory-pill strong {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.pill-tag {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--accent);
+}
+
+.pill-sub {
+  font-size: 11px;
+  color: var(--text-muted);
+  line-height: 1.25;
+}
+
+.theory-lab-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.theory-controls-bar {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 9px 12px;
+}
+
+.theory-ctrl-strip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.theory-canvas-wrap {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+#theory-canvas {
+  display: block;
+  width: 100%;
+  height: 365px;
+  cursor: crosshair;
+}
+
+.theory-readout {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.theory-stat-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
 /* Responsive stacking for narrower viewports */
 @media (max-width: 1120px) {
+  .theory-pills {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .theory-stat-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .formulas-grid {
     grid-template-columns: 1fr;
   }

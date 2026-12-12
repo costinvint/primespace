@@ -72,13 +72,23 @@
         </button>
         <button
           type="button"
-          class="view-tab is-active"
+          class="view-tab"
           role="tab"
-          aria-selected="true"
+          aria-selected="false"
           data-view="formulas"
         >
           <span>Prime Formulas</span>
           <span class="tab-key" aria-hidden="true">6</span>
+        </button>
+        <button
+          type="button"
+          class="view-tab is-active"
+          role="tab"
+          aria-selected="true"
+          data-view="theories"
+        >
+          <span>Frontier Theories</span>
+          <span class="tab-key" aria-hidden="true">7</span>
         </button>
       </nav>
 
@@ -288,6 +298,116 @@
                 </div>
               </article>
             </div>
+          </div>
+        </div>
+
+        <!-- Tab 7: Frontier Prime Theories Observatory -->
+        <div id="theories-stage" class="theories-stage" hidden aria-label="Frontier prime number theories interactive observatory">
+          <div class="theories-inner">
+            <!-- 5 Interactive Theory Selector Pills -->
+            <div class="theory-pills" role="group" aria-label="Choose a prime number theory">
+              <button type="button" class="theory-pill is-active" data-theory="guth-maynard" aria-pressed="true">
+                <span class="pill-tag">2026 Annals</span>
+                <strong>Guth–Maynard &amp; RH</strong>
+                <span class="pill-sub">Zero-density &amp; short intervals</span>
+              </button>
+              <button type="button" class="theory-pill" data-theory="bias" aria-pressed="false">
+                <span class="pill-tag">Active</span>
+                <strong>Last-Digit Bias</strong>
+                <span class="pill-sub">Lemke Oliver–Soundararajan</span>
+              </button>
+              <button type="button" class="theory-pill" data-theory="goldbach" aria-pressed="false">
+                <span class="pill-tag">Open</span>
+                <strong>Goldbach’s Comet</strong>
+                <span class="pill-sub">Even 2k = p + q pairs</span>
+              </button>
+              <button type="button" class="theory-pill" data-theory="chebyshev" aria-pressed="false">
+                <span class="pill-tag">GRH-Linked</span>
+                <strong>Chebyshev’s Race</strong>
+                <span class="pill-sub">3 mod 4 vs 1 mod 4</span>
+              </button>
+              <button type="button" class="theory-pill" data-theory="gaps" aria-pressed="false">
+                <span class="pill-tag">Bound 246</span>
+                <strong>Gaps &amp; Cramér</strong>
+                <span class="pill-sub">Twins, mod-6 &amp; (ln p)²</span>
+              </button>
+            </div>
+
+            <!-- Main Interactive Theory Lab Card -->
+            <article class="theory-lab-card">
+              <div class="formula-card-head">
+                <h2 id="theory-title" class="formulas-title">Guth–Maynard Zero-Density Breakthrough &amp; RH Frontier</h2>
+                <span id="theory-badge" class="insp-badge" data-kind="prime">2024–2026 Breakthrough</span>
+              </div>
+              <p id="theory-blurb" class="formula-desc"></p>
+
+              <!-- Per-Theory Interactive Controls Strip -->
+              <div class="theory-controls-bar">
+                <!-- 1. Guth-Maynard Controls -->
+                <div class="theory-ctrl-strip" data-theory-controls="guth-maynard">
+                  <label class="control-label" for="th-gm-x">Scan x:</label>
+                  <input type="number" id="th-gm-x" min="100" max="600000" step="1000" value="100000" style="width: 100px;">
+                  <label class="control-label" for="th-gm-theta">Exponent θ:</label>
+                  <select id="th-gm-theta">
+                    <option value="0.625">Ingham (1940): 5/8 = 0.6250</option>
+                    <option value="0.5833333">Huxley (1972): 7/12 ≈ 0.5833</option>
+                    <option value="0.5666667" selected>Guth–Maynard (2026): 17/30 ≈ 0.5667</option>
+                    <option value="0.5">RH Target: 1/2 = 0.5000</option>
+                  </select>
+                </div>
+
+                <!-- 2. Bias Controls -->
+                <div class="theory-ctrl-strip" data-theory-controls="bias" hidden>
+                  <label class="control-label" for="th-bias-mod">Modulus:</label>
+                  <select id="th-bias-mod">
+                    <option value="10" selected>mod 10 (digits 1, 3, 7, 9)</option>
+                    <option value="6">mod 6 (residues 1, 5)</option>
+                    <option value="4">mod 4 (residues 1, 3)</option>
+                  </select>
+                  <label class="control-label" for="th-bias-primes">Sample: <strong id="th-bias-primes-val" class="mono">25,000</strong> primes</label>
+                  <input type="range" id="th-bias-primes" min="500" max="50000" step="500" value="25000" style="max-width: 200px;">
+                </div>
+
+                <!-- 3. Goldbach Controls -->
+                <div class="theory-ctrl-strip" data-theory-controls="goldbach" hidden>
+                  <label class="control-label" for="th-gb-max">Comet Range:</label>
+                  <select id="th-gb-max">
+                    <option value="1000">Up to 1,000</option>
+                    <option value="4000" selected>Up to 4,000</option>
+                    <option value="10000">Up to 10,000</option>
+                    <option value="16000">Up to 16,000</option>
+                  </select>
+                  <label class="control-label" for="th-gb-even">Inspect 2k:</label>
+                  <input type="number" id="th-gb-even" min="4" max="16000" step="2" value="100" style="width: 86px;">
+                </div>
+
+                <!-- 4. Chebyshev Controls -->
+                <div class="theory-ctrl-strip" data-theory-controls="chebyshev" hidden>
+                  <label class="control-label" for="th-cheb-max">Race Range:</label>
+                  <select id="th-cheb-max">
+                    <option value="10000">Up to 10,000</option>
+                    <option value="35000" selected>Up to 35,000 (includes 26,861!)</option>
+                    <option value="100000">Up to 100,000</option>
+                    <option value="200000">Up to 200,000</option>
+                  </select>
+                  <button type="button" id="btn-cheb-zoom" class="btn" aria-pressed="false">Zoom to x = 26,861 Crossover</button>
+                </div>
+
+                <!-- 5. Gaps Controls -->
+                <div class="theory-ctrl-strip" data-theory-controls="gaps" hidden>
+                  <label class="control-label" for="th-gaps-primes">Analyze first <strong id="th-gaps-primes-val" class="mono">25,000</strong> primes</label>
+                  <input type="range" id="th-gaps-primes" min="500" max="50000" step="500" value="25000" style="max-width: 240px;">
+                </div>
+              </div>
+
+              <!-- Interactive Visualization Canvas -->
+              <div class="theory-canvas-wrap">
+                <canvas id="theory-canvas" aria-label="Interactive frontier prime theory visualization"></canvas>
+              </div>
+
+              <!-- Live Quantitative Readout -->
+              <div id="theory-readout" class="theory-readout"></div>
+            </article>
           </div>
         </div>
       </section>
@@ -611,18 +731,30 @@
               <strong>Tip:</strong> Set <code>n ≤ 7</code> to run Willans' exact factorial formula live step-by-step, or try <code>n = 1000</code> to see Cipolla's asymptotic accuracy tighten.
             </p>
           </div>
+
+          <!-- Frontier Theories Options -->
+          <div class="view-opts" data-view-opts="theories">
+            <p class="muted-note" style="margin: 0 0 8px;">
+              Switch between 5 active prime number theories using the cards at the top of the stage.
+            </p>
+            <p class="muted-note" style="margin: 0;">
+              Runs live calculations across up to <strong>50,000+ primes</strong> right in your browser (including the <code>x = 26,861</code> Chebyshev crossover and Goldbach pair inspection).
+            </p>
+          </div>
         </section>
       </aside>
     </main>
   </div>
 
   <script defer src="js/math.js"></script>
+  <script defer src="js/theories-math.js"></script>
   <script defer src="js/views/scatter.js"></script>
   <script defer src="js/views/lattice3d.js"></script>
   <script defer src="js/views/vector.js"></script>
   <script defer src="js/views/predictor.js"></script>
   <script defer src="js/views/zeta.js"></script>
   <script defer src="js/views/formulas.js"></script>
+  <script defer src="js/views/theories.js"></script>
   <script defer src="js/inspector.js"></script>
   <script defer src="js/app.js"></script>
 </body>

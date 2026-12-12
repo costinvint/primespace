@@ -6,9 +6,9 @@
   'use strict';
 
   const state = {
-    viewId: 'formulas', // 'scatter' | 'lattice3d' | 'vector' | 'predictor' | 'zeta' | 'formulas'
+    viewId: 'theories', // 'scatter' | 'lattice3d' | 'vector' | 'predictor' | 'zeta' | 'formulas' | 'theories'
     maxN: 113,
-    selectedN: 13,
+    selectedN: 127,
     hoveredN: null,
     filterType: 'all', // 'all' | 'primes' | 'prime-powers' | 'semiprimes' | 'squarefree' | 'highly-composite'
     filterPrime: null,
@@ -27,6 +27,7 @@
     predictor: PredictorView.create(),
     zeta: ZetaView.create(),
     formulas: FormulasView.create(),
+    theories: TheoriesView.create(),
   };
 
   const $ = (id) => document.getElementById(id);
@@ -65,6 +66,17 @@
     riemannBreakdown: $('riemann-breakdown'),
     chartCanvas: $('formula-accuracy-canvas'),
     inspectBtn: $('btn-formula-inspect'),
+  };
+
+  const theoriesDom = {
+    stage: $('theories-stage'),
+    title: $('theory-title'),
+    badge: $('theory-badge'),
+    blurb: $('theory-blurb'),
+    canvas: $('theory-canvas'),
+    readout: $('theory-readout'),
+    selectorButtons: Array.from(document.querySelectorAll('.theory-pill')),
+    controlStrips: Array.from(document.querySelectorAll('.theory-ctrl-strip')),
   };
 
   const darkMedia = window.matchMedia('(prefers-color-scheme: dark)');
@@ -202,6 +214,11 @@
           jumpToNumber(p);
         },
       });
+      return;
+    }
+
+    if (state.viewId === 'theories') {
+      activeView.renderPanel(theoriesDom, theme);
       return;
     }
 
@@ -408,12 +425,15 @@
       panel.hidden = panel.dataset.viewOpts !== viewId;
     });
 
-    // Toggle canvas stage vs HTML formulas studio
+    // Toggle canvas stage vs HTML lab panels
     const isFormulas = viewId === 'formulas';
+    const isTheories = viewId === 'theories';
+    const isHtmlPanel = isFormulas || isTheories;
     formulasDom.stage.hidden = !isFormulas;
-    canvas.hidden = isFormulas;
-    document.querySelector('.stage-hud').hidden = isFormulas;
-    $('canvas-hint').hidden = isFormulas;
+    theoriesDom.stage.hidden = !isTheories;
+    canvas.hidden = isHtmlPanel;
+    document.querySelector('.stage-hud').hidden = isHtmlPanel;
+    $('canvas-hint').hidden = isHtmlPanel;
 
     // Update legend & hint
     const hints = {
@@ -423,6 +443,7 @@
       predictor: 'Drag horizontally to pan · Scroll to zoom · Known prime waves project past N — first 0-hit beam is the next prime!',
       zeta: 'Drag horizontally to pan · Scroll to zoom · Slide K zeros (0→100) to watch Riemann zeta waves build the prime staircase!',
       formulas: '',
+      theories: '',
     };
     $('canvas-hint').textContent = hints[viewId];
 
@@ -703,6 +724,78 @@
     switchView('zeta');
   });
 
+  // View 7 (Frontier Theories) Controls
+  theoriesDom.selectorButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      views.theories.opts.activeTheory = btn.dataset.theory;
+      requestRender();
+    });
+  });
+
+  $('th-gm-x').addEventListener('change', (e) => {
+    views.theories.opts.gmX = Math.max(100, Math.min(600000, Number(e.target.value) || 100000));
+    requestRender();
+  });
+  $('th-gm-theta').addEventListener('change', (e) => {
+    views.theories.opts.gmTheta = Number(e.target.value);
+    requestRender();
+  });
+
+  $('th-bias-mod').addEventListener('change', (e) => {
+    views.theories.opts.biasMod = Number(e.target.value);
+    requestRender();
+  });
+  $('th-bias-primes').addEventListener('input', (e) => {
+    const val = Number(e.target.value);
+    views.theories.opts.biasPrimes = val;
+    $('th-bias-primes-val').textContent = val.toLocaleString();
+    updateRangeProgress(e.target);
+    requestRender();
+  });
+
+  $('th-gb-max').addEventListener('change', (e) => {
+    views.theories.opts.goldbachMax = Number(e.target.value);
+    requestRender();
+  });
+  $('th-gb-even').addEventListener('change', (e) => {
+    const v = Math.max(4, Math.min(16000, Number(e.target.value) || 100));
+    const even = v - (v % 2);
+    views.theories.opts.goldbachSelected = even;
+    e.target.value = String(even);
+    requestRender();
+  });
+
+  $('th-cheb-max').addEventListener('change', (e) => {
+    views.theories.opts.chebyshevMax = Number(e.target.value);
+    views.theories.opts.chebyshevZoomCrossover = false;
+    $('btn-cheb-zoom').classList.remove('is-active');
+    $('btn-cheb-zoom').setAttribute('aria-pressed', 'false');
+    requestRender();
+  });
+  $('btn-cheb-zoom').addEventListener('click', (e) => {
+    const next = !views.theories.opts.chebyshevZoomCrossover;
+    views.theories.opts.chebyshevZoomCrossover = next;
+    e.currentTarget.classList.toggle('is-active', next);
+    e.currentTarget.setAttribute('aria-pressed', String(next));
+    requestRender();
+  });
+
+  $('th-gaps-primes').addEventListener('input', (e) => {
+    const val = Number(e.target.value);
+    views.theories.opts.gapsPrimes = val;
+    $('th-gaps-primes-val').textContent = val.toLocaleString();
+    updateRangeProgress(e.target);
+    requestRender();
+  });
+
+  theoriesDom.canvas.addEventListener('click', (e) => {
+    const rect = theoriesDom.canvas.getBoundingClientRect();
+    if (views.theories.handleCanvasClick(e.clientX - rect.left, e.clientY - rect.top)) {
+      $('th-gb-even').value = String(views.theories.opts.goldbachSelected);
+      requestRender();
+    }
+  });
+
   // View 2 (3D Lattice) Controls
   const axisPrimeChoices = [2, 3, 5, 7, 11, 13, 17, 19];
   ['lattice-px', 'lattice-py', 'lattice-pz'].forEach((id, idx) => {
@@ -785,7 +878,12 @@
     applyTheme();
   });
   $('btn-export').addEventListener('click', () => {
-    const targetCanvas = state.viewId === 'formulas' ? formulasDom.chartCanvas : canvas;
+    const targetCanvas =
+      state.viewId === 'formulas'
+        ? formulasDom.chartCanvas
+        : state.viewId === 'theories'
+          ? theoriesDom.canvas
+          : canvas;
     const link = document.createElement('a');
     link.download = `primespace-${state.viewId}-N${state.maxN}.png`;
     link.href = targetCanvas.toDataURL('image/png');
@@ -826,6 +924,7 @@
     else if (e.key === '4') switchView('predictor');
     else if (e.key === '5') switchView('zeta');
     else if (e.key === '6') switchView('formulas');
+    else if (e.key === '7') switchView('theories');
     else if (e.key === 'ArrowRight') jumpToNumber(Math.min(state.maxN, state.selectedN + 1));
     else if (e.key === 'ArrowLeft') jumpToNumber(Math.max(1, state.selectedN - 1));
     else if (e.key === 'r' || e.key === 'R') {
@@ -849,8 +948,10 @@
   updateRangeProgress($('zeta-zeros-range'));
   updateRangeProgress($('formula-n-range'));
   updateRangeProgress($('formula-riemann-k'));
+  updateRangeProgress($('th-bias-primes'));
+  updateRangeProgress($('th-gaps-primes'));
   buildQuickPrimes();
   applyTheme();
-  switchView('formulas');
+  switchView('theories');
   resizeCanvas();
 })();

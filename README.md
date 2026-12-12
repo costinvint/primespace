@@ -10,6 +10,11 @@ Zero-setup interactive web explorer for plotting integers by their prime factori
 4. **Next Prime Predictor** — Projects periodic prime-factor waves from known primes $p \le N$ past the frontier; the first zero-hit corridor is guaranteed to be the next prime. Includes a continuous wave interference plot and an interactive $\sqrt{n}$ wave-cutoff experiment.
 5. **Riemann Zeta Harmonics** — Plots Chebyshev's staircase $\psi(x)$ and deviation $\psi(x) - x$ (with the $\pm\sqrt{x}$ Riemann Hypothesis envelope) alongside Riemann's explicit formula $\psi_K(x)$ using the first 100 non-trivial zeros of $\zeta(\frac{1}{2} + i\gamma)$, plus a prime impulse spectrum and critical-line inset.
 6. **Prime Formulas Lab** — Interactive side-by-side comparison of Willans' exact closed-form formula (with live `BigInt` Wilson factorial trace for $n \le 7$), Cipolla's asymptotic approximation + accuracy chart, Riemann's $\zeta(s)$ inversion, and Mills' formula.
+7. **Frontier Theories Observatory** — Five live interactive experiments across up to 50,000+ primes: Guth–Maynard (2024/2026 *Annals*) zero-density wedge & short-interval scanner, Lemke Oliver–Soundararajan prime last-digit anti-sameness heatmap, Goldbach's Comet $G(2k)$, Chebyshev's Prime Race (`3 mod 4` vs `1 mod 4` with the `x = 26,861` crossover), and Bounded Prime Gaps / Jumping Champions / Cramér's Conjecture.
+
+## Live Demo
+
+https://costinvint.github.io/primespace/
 
 ## Usage
 
