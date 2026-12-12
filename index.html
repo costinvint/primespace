@@ -82,13 +82,23 @@
         </button>
         <button
           type="button"
-          class="view-tab is-active"
+          class="view-tab"
           role="tab"
-          aria-selected="true"
+          aria-selected="false"
           data-view="theories"
         >
           <span>Frontier Theories</span>
           <span class="tab-key" aria-hidden="true">7</span>
+        </button>
+        <button
+          type="button"
+          class="view-tab is-active"
+          role="tab"
+          aria-selected="true"
+          data-view="shadows"
+        >
+          <span>Shadows &amp; Langlands</span>
+          <span class="tab-key" aria-hidden="true">8</span>
         </button>
       </nav>
 
@@ -407,6 +417,80 @@
 
               <!-- Live Quantitative Readout -->
               <div id="theory-readout" class="theory-readout"></div>
+            </article>
+          </div>
+        </div>
+
+        <!-- Tab 8: "Numbers Are Just Shadows" (Montgomery-Dyson, Langlands & Beyond) -->
+        <div id="shadows-stage" class="theories-stage" hidden aria-label="Numbers Are Just Shadows interactive explorer">
+          <div class="theories-inner">
+            <div class="shadows-banner">
+              <div>
+                <span class="pill-tag">Video Companion · SeeNowYouKnow</span>
+                <h2 class="formulas-title">Numbers Are Just Shadows</h2>
+                <p class="formulas-subtitle">
+                  Primes, heavy atomic nuclei, and symmetric modular waves casting the same hidden shadow.
+                </p>
+              </div>
+              <a
+                href="https://youtu.be/By_HHhNTX_U"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn"
+              >
+                Watch Video ↗
+              </a>
+            </div>
+
+            <!-- 3 Interactive Video Chapters -->
+            <div class="shadow-chapters" role="group" aria-label="Video chapters">
+              <button type="button" class="theory-pill is-active" data-shadow-chapter="tea" aria-pressed="true">
+                <span class="pill-tag">0:54 · 1972 IAS Tea</span>
+                <strong>Primes ↔ Atomic Nuclei</strong>
+                <span class="pill-sub">Montgomery–Dyson &amp; live GUE matrix</span>
+              </button>
+              <button type="button" class="theory-pill" data-shadow-chapter="langlands" aria-pressed="false">
+                <span class="pill-tag">2:37 · 1967 Letter</span>
+                <strong>Langlands’ Two Shadows</strong>
+                <span class="pill-sub">Curve 11.a mod p ↔ Modular 11.2.a.a</span>
+              </button>
+              <button type="button" class="theory-pill" data-shadow-chapter="wall" aria-pressed="false">
+                <span class="pill-tag">4:40–8:40 · 2024–2026</span>
+                <strong>The Wall &amp; Beyond Us</strong>
+                <span class="pill-sub">Rosetta Stone, Geo. Langlands &amp; Lean 4</span>
+              </button>
+            </div>
+
+            <!-- Main Interactive Shadows Card -->
+            <article class="theory-lab-card">
+              <div class="theory-controls-bar">
+                <!-- Chapter 1 Controls -->
+                <div class="theory-ctrl-strip" data-shadow-controls="tea">
+                  <label class="control-label" for="sh-zeros-range">Exact ζ Zeros: <strong id="sh-zeros-val" class="mono">250</strong></label>
+                  <input type="range" id="sh-zeros-range" min="50" max="250" step="25" value="250" style="max-width: 190px;">
+                  <button type="button" id="btn-resample-gue" class="btn btn-primary">Resample Nucleus (28×28 GUE Matrix)</button>
+                </div>
+
+                <!-- Chapter 2 Controls -->
+                <div class="theory-ctrl-strip" data-shadow-controls="langlands" hidden>
+                  <label class="control-label" for="sh-prime-select">Prime p (for F_p grid):</label>
+                  <select id="sh-prime-select"></select>
+                  <span class="muted-note">Or click any prime bar on the right chart to inspect its finite-field points!</span>
+                </div>
+
+                <!-- Chapter 3 Controls -->
+                <div class="theory-ctrl-strip" data-shadow-controls="wall" hidden>
+                  <span class="muted-note">
+                    <strong>Sources from video:</strong> Langlands (1967) · Montgomery–Dyson (1972) · Wiles (1995) · Hales Flyspeck (2017) · Gaitsgory–Raskin et al. (2024) · Dec 2026 Lean audits (arXiv:2611.37492 / 2611.38669)
+                  </span>
+                </div>
+              </div>
+
+              <div class="theory-canvas-wrap">
+                <canvas id="shadows-canvas" aria-label="Interactive Numbers Are Just Shadows visualization"></canvas>
+              </div>
+
+              <div id="shadows-readout" class="theory-readout"></div>
             </article>
           </div>
         </div>
@@ -741,6 +825,16 @@
               Runs live calculations across up to <strong>50,000+ primes</strong> right in your browser (including the <code>x = 26,861</code> Chebyshev crossover and Goldbach pair inspection).
             </p>
           </div>
+
+          <!-- Shadows & Langlands Options -->
+          <div class="view-opts" data-view-opts="shadows">
+            <p class="muted-note" style="margin: 0 0 8px;">
+              Explores the core math from <strong>"Numbers Are Just Shadows"</strong> live in your browser:
+            </p>
+            <p class="muted-note" style="margin: 0;">
+              Diagonalize a real <code>28×28</code> complex Hermitian GUE matrix to compare with 250 ζ zeros, or watch elliptic curve <code>11.a</code> match modular form <code>11.2.a.a</code> across all 46 primes ≤ 199.
+            </p>
+          </div>
         </section>
       </aside>
     </main>
@@ -748,6 +842,7 @@
 
   <script defer src="js/math.js"></script>
   <script defer src="js/theories-math.js"></script>
+  <script defer src="js/shadows-math.js"></script>
   <script defer src="js/views/scatter.js"></script>
   <script defer src="js/views/lattice3d.js"></script>
   <script defer src="js/views/vector.js"></script>
@@ -755,6 +850,7 @@
   <script defer src="js/views/zeta.js"></script>
   <script defer src="js/views/formulas.js"></script>
   <script defer src="js/views/theories.js"></script>
+  <script defer src="js/views/shadows.js"></script>
   <script defer src="js/inspector.js"></script>
   <script defer src="js/app.js"></script>
 </body>

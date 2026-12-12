@@ -215,6 +215,7 @@ body {
 /* View Tabs */
 .view-tabs {
   display: inline-flex;
+  flex-wrap: wrap;
   gap: 4px;
   padding: 3px;
   border-radius: 10px;
@@ -1262,8 +1263,41 @@ input[type="range"] {
   gap: 8px;
 }
 
+/* Tab 8: Shadows & Langlands Extras */
+.shadows-banner {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 13px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.shadows-banner a.btn {
+  text-decoration: none;
+}
+
+.shadow-chapters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+#shadows-canvas {
+  display: block;
+  width: 100%;
+  height: 410px;
+  cursor: pointer;
+}
+
 /* Responsive stacking for narrower viewports */
 @media (max-width: 1120px) {
+  .shadow-chapters {
+    grid-template-columns: 1fr;
+  }
   .theory-pills {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

@@ -6,7 +6,7 @@
   'use strict';
 
   const state = {
-    viewId: 'theories', // 'scatter' | 'lattice3d' | 'vector' | 'predictor' | 'zeta' | 'formulas' | 'theories'
+    viewId: 'shadows', // 'scatter' | 'lattice3d' | 'vector' | 'predictor' | 'zeta' | 'formulas' | 'theories' | 'shadows'
     maxN: 113,
     selectedN: 127,
     hoveredN: null,
@@ -28,6 +28,7 @@
     zeta: ZetaView.create(),
     formulas: FormulasView.create(),
     theories: TheoriesView.create(),
+    shadows: ShadowsView.create(),
   };
 
   const $ = (id) => document.getElementById(id);
@@ -75,8 +76,16 @@
     blurb: $('theory-blurb'),
     canvas: $('theory-canvas'),
     readout: $('theory-readout'),
-    selectorButtons: Array.from(document.querySelectorAll('.theory-pill')),
-    controlStrips: Array.from(document.querySelectorAll('.theory-ctrl-strip')),
+    selectorButtons: Array.from(document.querySelectorAll('.theory-pill[data-theory]')),
+    controlStrips: Array.from(document.querySelectorAll('.theory-ctrl-strip[data-theory-controls]')),
+  };
+
+  const shadowsDom = {
+    stage: $('shadows-stage'),
+    canvas: $('shadows-canvas'),
+    readout: $('shadows-readout'),
+    chapterButtons: Array.from(document.querySelectorAll('[data-shadow-chapter]')),
+    controlStrips: Array.from(document.querySelectorAll('[data-shadow-controls]')),
   };
 
   const darkMedia = window.matchMedia('(prefers-color-scheme: dark)');
@@ -219,6 +228,11 @@
 
     if (state.viewId === 'theories') {
       activeView.renderPanel(theoriesDom, theme);
+      return;
+    }
+
+    if (state.viewId === 'shadows') {
+      activeView.renderPanel(shadowsDom, theme);
       return;
     }
 
@@ -428,9 +442,11 @@
     // Toggle canvas stage vs HTML lab panels
     const isFormulas = viewId === 'formulas';
     const isTheories = viewId === 'theories';
-    const isHtmlPanel = isFormulas || isTheories;
+    const isShadows = viewId === 'shadows';
+    const isHtmlPanel = isFormulas || isTheories || isShadows;
     formulasDom.stage.hidden = !isFormulas;
     theoriesDom.stage.hidden = !isTheories;
+    shadowsDom.stage.hidden = !isShadows;
     canvas.hidden = isHtmlPanel;
     document.querySelector('.stage-hud').hidden = isHtmlPanel;
     $('canvas-hint').hidden = isHtmlPanel;
@@ -444,6 +460,7 @@
       zeta: 'Drag horizontally to pan · Scroll to zoom · Slide K zeros (0→100) to watch Riemann zeta waves build the prime staircase!',
       formulas: '',
       theories: '',
+      shadows: '',
     };
     $('canvas-hint').textContent = hints[viewId];
 
@@ -796,6 +813,50 @@
     }
   });
 
+  // View 8 (Shadows & Langlands) Controls
+  shadowsDom.chapterButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      views.shadows.opts.chapter = btn.dataset.shadowChapter;
+      requestRender();
+    });
+  });
+
+  $('sh-zeros-range').addEventListener('input', (e) => {
+    const val = Number(e.target.value);
+    views.shadows.opts.zeroCount = val;
+    $('sh-zeros-val').textContent = String(val);
+    updateRangeProgress(e.target);
+    requestRender();
+  });
+
+  $('btn-resample-gue').addEventListener('click', () => {
+    views.shadows.resampleLadders();
+    requestRender();
+  });
+
+  // Populate prime dropdown for Elliptic Curve 11.a mod p
+  const shPrimeSel = $('sh-prime-select');
+  for (const p of PrimeMath.primes) {
+    if (p > 149) break;
+    const opt = document.createElement('option');
+    opt.value = String(p);
+    opt.textContent = `p = ${p}`;
+    if (p === views.shadows.opts.selectedPrime) opt.selected = true;
+    shPrimeSel.appendChild(opt);
+  }
+  shPrimeSel.addEventListener('change', (e) => {
+    views.shadows.opts.selectedPrime = Number(e.target.value);
+    requestRender();
+  });
+
+  shadowsDom.canvas.addEventListener('click', (e) => {
+    const rect = shadowsDom.canvas.getBoundingClientRect();
+    if (views.shadows.handleCanvasClick(e.clientX - rect.left, e.clientY - rect.top)) {
+      shPrimeSel.value = String(views.shadows.opts.selectedPrime);
+      requestRender();
+    }
+  });
+
   // View 2 (3D Lattice) Controls
   const axisPrimeChoices = [2, 3, 5, 7, 11, 13, 17, 19];
   ['lattice-px', 'lattice-py', 'lattice-pz'].forEach((id, idx) => {
@@ -883,7 +944,9 @@
         ? formulasDom.chartCanvas
         : state.viewId === 'theories'
           ? theoriesDom.canvas
-          : canvas;
+          : state.viewId === 'shadows'
+            ? shadowsDom.canvas
+            : canvas;
     const link = document.createElement('a');
     link.download = `primespace-${state.viewId}-N${state.maxN}.png`;
     link.href = targetCanvas.toDataURL('image/png');
@@ -925,6 +988,7 @@
     else if (e.key === '5') switchView('zeta');
     else if (e.key === '6') switchView('formulas');
     else if (e.key === '7') switchView('theories');
+    else if (e.key === '8') switchView('shadows');
     else if (e.key === 'ArrowRight') jumpToNumber(Math.min(state.maxN, state.selectedN + 1));
     else if (e.key === 'ArrowLeft') jumpToNumber(Math.max(1, state.selectedN - 1));
     else if (e.key === 'r' || e.key === 'R') {
@@ -950,8 +1014,9 @@
   updateRangeProgress($('formula-riemann-k'));
   updateRangeProgress($('th-bias-primes'));
   updateRangeProgress($('th-gaps-primes'));
+  updateRangeProgress($('sh-zeros-range'));
   buildQuickPrimes();
   applyTheme();
-  switchView('theories');
+  switchView('shadows');
   resizeCanvas();
 })();
