@@ -1,0 +1,16 @@
+# PrimeSpace
+
+Zero-setup interactive web explorer for plotting integers by their prime factorizations, projecting periodic prime-factor waves to predict the next prime, visualizing Riemann zeta harmonics, and comparing $f(n) = p_n$ prime formulas.
+
+## Views
+
+1. **Prime Scatter** — Plots integers $n$ vs. prime factors $p$ (Linear, Log, or Prime-Index $\pi(p)$ scales), with $p = n/k$ guide rays, multiplicity shape encoding, vertical factor chords, and a live next-prime forecast band.
+2. **3D Exponent Lattice** — Maps integers $n = p_x^a \cdot p_y^b \cdot p_z^c \cdot r$ into interactive 3D prime-exponent space (default axes $2^x, 3^y, 5^z$) with orbit camera and multiplicative edges.
+3. **Prime Vector Map** — Assigns each prime $p_k$ a 2D basis vector (Golden Angle, Harmonic Wheel, or Prime Fan) and plots $P(n) = \sum e_k \mathbf{v}(p_k)$, tracing the step-by-step prime vector walk from `1`.
+4. **Next Prime Predictor** — Projects periodic prime-factor waves from known primes $p \le N$ past the frontier; the first zero-hit corridor is guaranteed to be the next prime. Includes a continuous wave interference plot and an interactive $\sqrt{n}$ wave-cutoff experiment.
+5. **Riemann Zeta Harmonics** — Plots Chebyshev's staircase $\psi(x)$ and deviation $\psi(x) - x$ (with the $\pm\sqrt{x}$ Riemann Hypothesis envelope) alongside Riemann's explicit formula $\psi_K(x)$ using the first 100 non-trivial zeros of $\zeta(\frac{1}{2} + i\gamma)$, plus a prime impulse spectrum and critical-line inset.
+6. **Prime Formulas Lab** — Interactive side-by-side comparison of Willans' exact closed-form formula (with live `BigInt` Wilson factorial trace for $n \le 7$), Cipolla's asymptotic approximation + accuracy chart, Riemann's $\zeta(s)$ inversion, and Mills' formula.
+
+## Usage
+
+Open `index.html` directly in any modern browser — no build step, server, or external dependencies required.

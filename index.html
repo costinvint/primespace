@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>PrimeSpace — Prime Factorization Plotter</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Navigation & View Switcher -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">∏p</div>
+        <div>
+          <h1 class="brand-title">PrimeSpace</h1>
+          <p class="brand-subtitle">Plot integers by their prime factorizations</p>
+        </div>
+      </div>
+
+      <nav class="view-tabs" role="tablist" aria-label="Visualization views">
+        <button
+          type="button"
+          class="view-tab"
+          role="tab"
+          aria-selected="false"
+          data-view="scatter"
+        >
+          <span>Prime Scatter</span>
+          <span class="tab-key" aria-hidden="true">1</span>
+        </button>
+        <button
+          type="button"
+          class="view-tab"
+          role="tab"
+          aria-selected="false"
+          data-view="lattice3d"
+        >
+          <span>3D Exponent Lattice</span>
+          <span class="tab-key" aria-hidden="true">2</span>
+        </button>
+        <button
+          type="button"
+          class="view-tab"
+          role="tab"
+          aria-selected="false"
+          data-view="vector"
+        >
+          <span>Prime Vector Map</span>
+          <span class="tab-key" aria-hidden="true">3</span>
+        </button>
+        <button
+          type="button"
+          class="view-tab"
+          role="tab"
+          aria-selected="false"
+          data-view="predictor"
+        >
+          <span>Next Prime Predictor</span>
+          <span class="tab-key" aria-hidden="true">4</span>
+        </button>
+        <button
+          type="button"
+          class="view-tab"
+          role="tab"
+          aria-selected="false"
+          data-view="zeta"
+        >
+          <span>Riemann Zeta</span>
+          <span class="tab-key" aria-hidden="true">5</span>
+        </button>
+        <button
+          type="button"
+          class="view-tab is-active"
+          role="tab"
+          aria-selected="true"
+          data-view="formulas"
+        >
+          <span>Prime Formulas</span>
+          <span class="tab-key" aria-hidden="true">6</span>
+        </button>
+      </nav>
+
+      <div class="top-actions">
+        <button type="button" id="btn-sweep" class="btn" aria-pressed="false">Animate 1→N</button>
+        <button type="button" id="btn-theme" class="btn">Theme: Auto</button>
+        <button type="button" id="btn-export" class="btn">Export PNG</button>
+      </div>
+    </header>
+
+    <!-- Main Split Workspace -->
+    <main class="workspace">
+      <!-- Interactive Plot Canvas -->
+      <section class="stage-container" id="stage-container" aria-label="Interactive prime factor plot">
+        <canvas id="plot-canvas"></canvas>
+
+        <div id="plot-tooltip" class="plot-tooltip" hidden role="status" aria-live="polite"></div>
+
+        <div class="stage-hud" aria-label="Camera controls">
+          <button type="button" id="btn-zoom-in" class="btn btn-icon" title="Zoom in" aria-label="Zoom in">+</button>
+          <button type="button" id="btn-zoom-out" class="btn btn-icon" title="Zoom out" aria-label="Zoom out">−</button>
+          <button type="button" id="btn-reset" class="btn btn-icon" title="Reset view (R)" aria-label="Reset view">↺</button>
+        </div>
+
+        <div id="canvas-hint" class="canvas-hint"></div>
+
+        <!-- Tab 6: Interactive Prime Formulas Lab -->
+        <div id="formulas-stage" class="formulas-stage" hidden aria-label="Interactive n-th prime formulas lab">
+          <div class="formulas-inner">
+            <!-- Top Interactive Input & Live Comparison Bar -->
+            <div class="formulas-header-card">
+              <div class="formulas-top-row">
+                <div>
+                  <h2 class="formulas-title">Formulas for the n-th Prime: <span class="mono">f(n) = pₙ</span></h2>
+                  <p class="formulas-subtitle">Compare exact closed-form, Riemann zeta inversion, and asymptotic formulas live.</p>
+                </div>
+                <div class="formulas-n-controls">
+                  <label class="control-label" for="formula-n-input">Index n</label>
+                  <input type="number" id="formula-n-input" min="1" max="10000" value="6" style="width: 84px;">
+                  <button type="button" id="btn-formula-inspect" class="btn btn-primary">Inspect p_6 = 13</button>
+                </div>
+              </div>
+
+              <div class="formulas-slider-row">
+                <input type="range" id="formula-n-range" min="1" max="1000" step="1" value="6" aria-label="Prime index n slider">
+                <div class="preset-row">
+                  <button type="button" class="btn preset-fn" data-fn="5">n=5</button>
+                  <button type="button" class="btn preset-fn" data-fn="6">n=6</button>
+                  <button type="button" class="btn preset-fn" data-fn="7">n=7</button>
+                  <button type="button" class="btn preset-fn" data-fn="25">n=25</button>
+                  <button type="button" class="btn preset-fn" data-fn="100">n=100</button>
+                  <button type="button" class="btn preset-fn" data-fn="1000">n=1000</button>
+                </div>
+              </div>
+
+              <div class="formula-metrics">
+                <div class="metric-tile is-gold">
+                  <span class="metric-label">Exact pₙ (Sieve)</span>
+                  <strong id="fm-exact-val" class="metric-val mono">13</strong>
+                  <span id="fm-exact-sub" class="metric-sub">p_6 (100% exact)</span>
+                </div>
+                <div class="metric-tile">
+                  <span class="metric-label">Willans' Formula</span>
+                  <strong id="fm-willans-val" class="metric-val mono">13</strong>
+                  <span id="fm-willans-sub" class="metric-sub">Exact · 2^6 = 64 terms</span>
+                </div>
+                <div class="metric-tile">
+                  <span class="metric-label">Riemann ζ(s) Inversion</span>
+                  <strong id="fm-riemann-val" class="metric-val mono">13.0</strong>
+                  <span id="fm-riemann-sub" class="metric-sub">K=50 zeros</span>
+                </div>
+                <div class="metric-tile">
+                  <span class="metric-label">Cipolla Asymptotic</span>
+                  <strong id="fm-cipolla-val" class="metric-val mono">13.4</strong>
+                  <span id="fm-cipolla-sub" class="metric-sub">+3.1% error</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Formula Cards Grid -->
+            <div class="formulas-grid">
+              <!-- Card 1: Willans' Formula -->
+              <article class="formula-card">
+                <div class="formula-card-head">
+                  <h3>1. Willans' Formula (1964)</h3>
+                  <span class="insp-badge" data-kind="prime">Exact Closed-Form</span>
+                </div>
+
+                <div class="math-display" aria-label="Willans exact closed form formula for the nth prime">
+                  <span class="math-lhs">f(n) = 1 +</span>
+                  <span class="math-sum">
+                    <span class="sum-top">2<sup>n</sup></span>
+                    <span class="sum-sym">∑</span>
+                    <span class="sum-bot">i=1</span>
+                  </span>
+                  <span class="math-bracket">⌊</span>
+                  <span class="math-paren">(</span>
+                  <span class="math-frac">
+                    <span class="frac-num">n</span>
+                    <span class="frac-den">
+                      <span class="math-sum is-inline">
+                        <span class="sum-top">i</span>
+                        <span class="sum-sym">∑</span>
+                        <span class="sum-bot">j=1</span>
+                      </span>
+                      ⌊ cos²(π · <span class="math-frac is-compact"><span class="frac-num">(j−1)! + 1</span><span class="frac-den">j</span></span>) ⌋
+                    </span>
+                  </span>
+                  <span class="math-paren">)</span><sup>1/n</sup>
+                  <span class="math-bracket">⌋</span>
+                </div>
+
+                <p class="formula-desc">
+                  Uses <strong>Wilson's theorem</strong> as an exact 0/1 prime detector inside a double sum. Every term is <code>1</code> until the prime count hits <code>n</code>, then switches permanently to <code>0</code>. Exact for every <code>n ≥ 1</code>, but exponentially slow.
+                </p>
+
+                <div id="willans-trace"></div>
+              </article>
+
+              <!-- Card 2: Cipolla's Asymptotic Formula + Live Chart -->
+              <article class="formula-card">
+                <div class="formula-card-head">
+                  <h3>2. Cipolla's Formula (1902) &amp; Rosser Bound</h3>
+                  <span class="insp-badge">Fast Approximation</span>
+                </div>
+
+                <div class="math-display" aria-label="Cipolla asymptotic formula for the nth prime">
+                  <span class="math-lhs">f(n) ≈ n ·</span>
+                  <span class="math-paren">(</span>
+                  <span>ln n + ln(ln n) − 1 +</span>
+                  <span class="math-frac">
+                    <span class="frac-num">ln(ln n) − 2</span>
+                    <span class="frac-den">ln n</span>
+                  </span>
+                  <span class="math-paren">)</span>
+                </div>
+
+                <div id="cipolla-breakdown"></div>
+
+                <div class="formula-chart-wrap">
+                  <canvas id="formula-accuracy-canvas" aria-label="Comparison chart of exact nth prime vs Cipolla formula and Rosser upper bound"></canvas>
+                </div>
+              </article>
+
+              <!-- Card 3: Riemann's Explicit Formula -->
+              <article class="formula-card">
+                <div class="formula-card-head">
+                  <h3>3. Riemann's Formula via ζ(s) Zeros (1859)</h3>
+                  <span class="insp-badge" data-kind="prime">Exact Spectral</span>
+                </div>
+
+                <div class="math-display" aria-label="Riemann explicit formula for prime counting and nth prime">
+                  <span>π(x) = R(x) −</span>
+                  <span class="math-sum">
+                    <span class="sum-top">∞</span>
+                    <span class="sum-sym">∑</span>
+                    <span class="sum-bot">ρ</span>
+                  </span>
+                  <span>R(x<sup>ρ</sup>), &nbsp;&nbsp; f(n) = min { x ∈ ℕ : π(x) ≥ n }</span>
+                </div>
+
+                <p class="formula-desc">
+                  Starts with Riemann's smooth function <code>R(x)</code> and subtracts wave corrections from every non-trivial zero <code>ρ = ½ ± iγ</code> of <code>ζ(s)</code>. Inverting where <code>π(x)</code> jumps across <code>n</code> recovers the exact n-th prime.
+                </p>
+
+                <div id="riemann-breakdown"></div>
+
+                <div class="formula-inline-actions">
+                  <label class="control-label" for="formula-riemann-k">Active Zeros K: <strong id="formula-riemann-k-val" class="mono">50</strong></label>
+                  <input type="range" id="formula-riemann-k" min="0" max="100" step="1" value="50" style="max-width: 170px;">
+                  <button type="button" id="btn-goto-zeta" class="btn">Open View 5 (Riemann Zeta) →</button>
+                </div>
+              </article>
+
+              <!-- Card 4: Mills' Prime-Generating Formula -->
+              <article class="formula-card">
+                <div class="formula-card-head">
+                  <h3>4. Mills' Formula (1947)</h3>
+                  <span class="insp-badge">Hidden Constant</span>
+                </div>
+
+                <div class="math-display" aria-label="Mills prime generating formula">
+                  <span>g(m) = ⌊ A<sup>3<sup>m</sup></sup> ⌋, &nbsp;&nbsp; A ≈ 1.30637788386308…</span>
+                </div>
+
+                <p class="formula-desc">
+                  Produces <strong>only primes</strong> for every integer <code>m ≥ 1</code> (assuming the Riemann Hypothesis), but skips almost all primes—and the primes are secretly encoded inside the digits of the constant <code>A</code>.
+                </p>
+
+                <div class="trace-table-wrap">
+                  <table class="trace-table">
+                    <thead>
+                      <tr>
+                        <th>m</th>
+                        <th>3<sup>m</sup></th>
+                        <th>g(m) = ⌊A<sup>3ᵐ</sup>⌋</th>
+                        <th>Prime index k (pₖ)</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr class="is-prime-step"><td class="mono">1</td><td class="mono">3</td><td class="mono">2</td><td class="mono">p₁</td></tr>
+                      <tr class="is-prime-step"><td class="mono">2</td><td class="mono">9</td><td class="mono">11</td><td class="mono">p₅</td></tr>
+                      <tr class="is-prime-step"><td class="mono">3</td><td class="mono">27</td><td class="mono">1,361</td><td class="mono">p₂₁₈</td></tr>
+                      <tr class="is-prime-step"><td class="mono">4</td><td class="mono">81</td><td class="mono">2,521,008,887</td><td class="mono">p₁₂₂,₇₁₀,₈₉₉</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sidebar: Controls & Live Number Inspector -->
+      <aside class="sidebar" aria-label="Plot controls and number inspector">
+        <!-- Next Prime Forecast Card -->
+        <section class="card forecast-card" aria-label="Next prime prediction">
+          <div class="card-header">
+            <h2 class="card-title">Next Prime Forecast</h2>
+            <span id="pred-guarantee" class="insp-badge">Exact (√n)</span>
+          </div>
+
+          <div class="forecast-hero">
+            <div>
+              <span class="muted-note">First 0-hit column past N = <strong id="pred-frontier" class="mono">240</strong></span>
+              <div class="forecast-value mono" id="pred-next-prime">241</div>
+            </div>
+            <button type="button" id="btn-advance-prime" class="btn btn-primary" title="Advance frontier N to this predicted prime and predict the next one">
+              Advance →
+            </button>
+          </div>
+
+          <p id="pred-summary" class="forecast-summary"></p>
+
+          <div class="forecast-stats">
+            <div class="stat-cell" title="Gap from the last known prime ≤ N">
+              <span class="stat-label">Prime Gap</span>
+              <span id="pred-gap" class="stat-val mono">+2</span>
+            </div>
+            <div class="stat-cell" title="Composites struck & eliminated by known prime waves between N and p_next">
+              <span class="stat-label">Eliminated</span>
+              <span id="pred-eliminated" class="stat-val mono">0</span>
+            </div>
+            <div class="stat-cell" title="Prime Number Theorem expectation: p_last + ln(p_last)">
+              <span class="stat-label">PNT Est.</span>
+              <span id="pred-pnt" class="stat-val mono">244.5</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Number Inspector Card -->
+        <section class="card" aria-label="Number inspector">
+          <div class="card-header">
+            <h2 class="card-title">Number Inspector</h2>
+            <span id="insp-badge" class="insp-badge">Composite</span>
+          </div>
+
+          <form id="jump-form" class="jump-row" aria-label="Inspect a specific integer">
+            <button type="button" id="btn-prev-n" class="btn btn-icon" title="Previous integer (←)" aria-label="Previous integer">‹</button>
+            <input
+              type="number"
+              id="jump-input"
+              min="1"
+              max="10000"
+              value="60"
+              aria-label="Integer n to inspect"
+            >
+            <button type="button" id="btn-next-n" class="btn btn-icon" title="Next integer (→)" aria-label="Next integer">›</button>
+            <button type="submit" class="btn">Go</button>
+          </form>
+
+          <div class="inspector-hero">
+            <span id="insp-number" class="insp-number mono">60</span>
+            <span id="insp-formula" class="insp-formula mono">= 2² × 3 × 5</span>
+          </div>
+
+          <div class="diagram-box">
+            <canvas id="diagram-canvas" aria-label="Recursive prime factorization dot diagram"></canvas>
+            <span id="diagram-note" class="diagram-note">60 dots grouped recursively by prime factors</span>
+          </div>
+
+          <div>
+            <span class="control-label">Prime factors (click to filter multiples)</span>
+            <div id="insp-factor-chips" class="factor-chips" style="margin-top: 6px;"></div>
+          </div>
+
+          <div class="stats-grid" aria-label="Number theory properties">
+            <div class="stat-cell" title="Distinct prime factors ω(n)">
+              <span class="stat-label">ω(n)</span>
+              <span id="stat-omega" class="stat-val mono">3</span>
+            </div>
+            <div class="stat-cell" title="Total prime factors with multiplicity Ω(n)">
+              <span class="stat-label">Ω(n)</span>
+              <span id="stat-big-omega" class="stat-val mono">4</span>
+            </div>
+            <div class="stat-cell" title="Total number of divisors τ(n)">
+              <span class="stat-label">τ(n)</span>
+              <span id="stat-tau" class="stat-val mono">12</span>
+            </div>
+            <div class="stat-cell" title="Radical rad(n) — product of distinct primes">
+              <span class="stat-label">rad(n)</span>
+              <span id="stat-rad" class="stat-val mono">30</span>
+            </div>
+          </div>
+
+          <div>
+            <span class="control-label">Divisors</span>
+            <div id="insp-divisors" class="divisors-list" style="margin-top: 6px;"></div>
+          </div>
+        </section>
+
+        <!-- Range & Filter Card -->
+        <section class="card" aria-label="Range and highlight filters">
+          <h2 class="card-title">Range &amp; Filters</h2>
+
+          <div class="control-row">
+            <div class="control-inline">
+              <label class="control-label" for="range-max-n">Max Integer (N)</label>
+              <input type="number" id="input-max-n" min="10" max="5000" value="240" style="width: 80px;" aria-label="Max integer N">
+            </div>
+            <input type="range" id="range-max-n" min="10" max="5000" step="10" value="240">
+            <div class="preset-row">
+              <button type="button" class="btn preset-n" data-n="60">60</button>
+              <button type="button" class="btn preset-n" data-n="240">240</button>
+              <button type="button" class="btn preset-n" data-n="1000">1000</button>
+              <button type="button" class="btn preset-n" data-n="3000">3000</button>
+            </div>
+          </div>
+
+          <div class="control-row">
+            <label class="control-label" for="filter-type">Highlight Class</label>
+            <select id="filter-type">
+              <option value="all">All Integers</option>
+              <option value="primes">Primes only (p)</option>
+              <option value="prime-powers">Prime powers (pᵏ)</option>
+              <option value="semiprimes">Semiprimes (Ω = 2)</option>
+              <option value="squarefree">Squarefree (all e = 1)</option>
+              <option value="highly-composite">Highly composite</option>
+            </select>
+          </div>
+
+          <div class="control-row">
+            <span class="control-label">Highlight Multiples of Prime</span>
+            <div id="quick-primes" class="quick-primes"></div>
+            <div id="active-prime-filter" class="active-filter-pill" hidden>
+              <span id="active-prime-label" class="mono"></span>
+              <button type="button" id="clear-prime-filter" class="btn btn-icon" aria-label="Clear prime filter">✕</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- View-Specific Settings Card -->
+        <section class="card" aria-label="View settings">
+          <h2 class="card-title">View Settings</h2>
+
+          <!-- Scatter Options -->
+          <div class="view-opts" data-view-opts="scatter">
+            <div class="control-row" style="margin-bottom: 10px;">
+              <label class="control-label" for="scatter-yscale">Y-Axis Scale (Prime Factor p)</label>
+              <select id="scatter-yscale">
+                <option value="linear" selected>Linear (reveals p = n/k rays)</option>
+                <option value="log">Logarithmic (balanced growth)</option>
+                <option value="index">Prime Index π(p) (evenly spaced primes)</option>
+              </select>
+            </div>
+            <div class="control-row" style="margin-bottom: 10px;">
+              <label class="control-label" for="scatter-colorby">Color Points By</label>
+              <select id="scatter-colorby">
+                <option value="prime" selected>Prime Factor p</option>
+                <option value="exponent">Exponent / Multiplicity e</option>
+                <option value="class">Number Class (Prime / Semiprime / ...)</option>
+              </select>
+            </div>
+            <label class="check-label" style="margin-bottom: 6px;">
+              <input type="checkbox" id="scatter-chords" checked>
+              <span>Connect factors of same n (vertical chords)</span>
+            </label>
+            <label class="check-label" style="margin-bottom: 6px;">
+              <input type="checkbox" id="scatter-rays" checked>
+              <span>Show p = n/k guide rays</span>
+            </label>
+            <label class="check-label">
+              <input type="checkbox" id="scatter-forecast" checked>
+              <span>Project next prime forecast past N</span>
+            </label>
+          </div>
+
+          <!-- 3D Lattice Options -->
+          <div class="view-opts" data-view-opts="lattice3d" hidden>
+            <div class="axes-grid" style="margin-bottom: 10px;">
+              <label for="lattice-px">
+                X Axis (pₓ)
+                <select id="lattice-px"></select>
+              </label>
+              <label for="lattice-py">
+                Y Axis (pᵧ)
+                <select id="lattice-py"></select>
+              </label>
+              <label for="lattice-pz">
+                Z Axis (p_z)
+                <select id="lattice-pz"></select>
+              </label>
+            </div>
+            <label class="check-label" style="margin-bottom: 6px;">
+              <input type="checkbox" id="lattice-smooth" checked>
+              <span>Only {pₓ, pᵧ, p_z}-smooth numbers</span>
+            </label>
+            <label class="check-label" style="margin-bottom: 6px;">
+              <input type="checkbox" id="lattice-edges" checked>
+              <span>Show multiplicative edges (×p)</span>
+            </label>
+            <label class="check-label" style="margin-bottom: 6px;">
+              <input type="checkbox" id="lattice-labels" checked>
+              <span>Show number labels</span>
+            </label>
+            <label class="check-label">
+              <input type="checkbox" id="lattice-autorotate">
+              <span>Auto-orbit camera</span>
+            </label>
+          </div>
+
+          <!-- Vector Map Options -->
+          <div class="view-opts" data-view-opts="vector" hidden>
+            <div class="control-row" style="margin-bottom: 10px;">
+              <label class="control-label" for="vector-basis">Prime Direction Basis</label>
+              <select id="vector-basis">
+                <option value="golden" selected>Golden Angle (minimal overlap)</option>
+                <option value="harmonic">Harmonic Wheel (even angular spacing)</option>
+                <option value="spiral">Prime Fan (outward drift)</option>
+              </select>
+            </div>
+            <div class="control-row" style="margin-bottom: 10px;">
+              <label class="control-label" for="vector-length">Basis Vector Length</label>
+              <select id="vector-length">
+                <option value="log" selected>log₂(p) (proportional to bits)</option>
+                <option value="unit">Unit length (1 per prime factor)</option>
+                <option value="sqrt">√p (emphasizes large primes)</option>
+              </select>
+            </div>
+            <label class="check-label" style="margin-bottom: 6px;">
+              <input type="checkbox" id="vector-rays" checked>
+              <span>Show basis rays (v₂, v₃, v₅, ...)</span>
+            </label>
+            <label class="check-label" style="margin-bottom: 6px;">
+              <input type="checkbox" id="vector-edges">
+              <span>Show multiplicative web (×2, ×3, ×5)</span>
+            </label>
+            <label class="check-label">
+              <input type="checkbox" id="vector-labels" checked>
+              <span>Show prime &amp; small integer labels</span>
+            </label>
+          </div>
+
+          <!-- Predictor Options -->
+          <div class="view-opts" data-view-opts="predictor">
+            <div class="control-row" style="margin-bottom: 10px;">
+              <label class="control-label" for="pred-signal-mode">Bottom Signal Plot</label>
+              <select id="pred-signal-mode">
+                <option value="wave" selected>Cosine Wave Interference I(x)</option>
+                <option value="hits">Exact Wave Hit Count Bars</option>
+              </select>
+            </div>
+            <div class="control-row" style="margin-bottom: 10px;">
+              <label class="control-label" for="pred-wave-mode">Active Prime Waves</label>
+              <select id="pred-wave-mode">
+                <option value="auto" selected>Auto: all known primes ≤ √n (100% exact)</option>
+                <option value="custom">Experiment: limit max wave prime</option>
+              </select>
+            </div>
+            <div class="control-row" id="pred-custom-wave-row" hidden style="margin-bottom: 10px;">
+              <div class="control-inline">
+                <label class="control-label" for="pred-custom-wave">Max Wave Prime</label>
+                <span id="pred-custom-wave-val" class="mono control-label">p ≤ 13</span>
+              </div>
+              <input type="range" id="pred-custom-wave" min="2" max="97" step="1" value="13">
+              <span class="muted-note">Lower this below √n to see false composite gaps slip through!</span>
+            </div>
+            <label class="check-label">
+              <input type="checkbox" id="pred-arcs" checked>
+              <span>Show periodic prime hop arcs</span>
+            </label>
+          </div>
+
+          <!-- Riemann Zeta Options -->
+          <div class="view-opts" data-view-opts="zeta">
+            <div class="control-row" style="margin-bottom: 10px;">
+              <div class="control-inline">
+                <label class="control-label" for="zeta-zeros-range">Riemann Zeta Zeros (K)</label>
+                <span id="zeta-zeros-val" class="mono control-label">K = 35</span>
+              </div>
+              <input type="range" id="zeta-zeros-range" min="0" max="100" step="1" value="35">
+              <div class="preset-row">
+                <button type="button" class="btn preset-k" data-k="0">0</button>
+                <button type="button" class="btn preset-k" data-k="5">5</button>
+                <button type="button" class="btn preset-k" data-k="20">20</button>
+                <button type="button" class="btn preset-k" data-k="50">50</button>
+                <button type="button" class="btn preset-k" data-k="100">100</button>
+              </div>
+              <button type="button" id="btn-animate-zeros" class="btn" style="margin-top: 4px;" aria-pressed="false">
+                Animate Zeros 0→100
+              </button>
+            </div>
+            <div class="control-row" style="margin-bottom: 10px;">
+              <label class="control-label" for="zeta-top-mode">Top Plot Mode</label>
+              <select id="zeta-top-mode">
+                <option value="staircase" selected>Chebyshev Staircase ψ(x)</option>
+                <option value="error">Prime Deviation ψ(x) − x (RH ±√x bound)</option>
+              </select>
+            </div>
+            <label class="check-label" style="margin-bottom: 6px;">
+              <input type="checkbox" id="zeta-critical-line" checked>
+              <span>Show critical line inset (Re(s) = ½)</span>
+            </label>
+            <label class="check-label" style="margin-bottom: 6px;">
+              <input type="checkbox" id="zeta-prime-markers" checked>
+              <span>Show prime &amp; prime-power markers</span>
+            </label>
+            <label class="check-label">
+              <input type="checkbox" id="zeta-forecast" checked>
+              <span>Show next prime forecast past N</span>
+            </label>
+          </div>
+
+          <!-- Prime Formulas Options -->
+          <div class="view-opts" data-view-opts="formulas">
+            <p class="muted-note" style="margin: 0 0 8px;">
+              Use the <strong>Index n</strong> bar on the left to test all 4 formulas side-by-side.
+            </p>
+            <p class="muted-note" style="margin: 0;">
+              <strong>Tip:</strong> Set <code>n ≤ 7</code> to run Willans' exact factorial formula live step-by-step, or try <code>n = 1000</code> to see Cipolla's asymptotic accuracy tighten.
+            </p>
+          </div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <script defer src="js/math.js"></script>
+  <script defer src="js/views/scatter.js"></script>
+  <script defer src="js/views/lattice3d.js"></script>
+  <script defer src="js/views/vector.js"></script>
+  <script defer src="js/views/predictor.js"></script>
+  <script defer src="js/views/zeta.js"></script>
+  <script defer src="js/views/formulas.js"></script>
+  <script defer src="js/inspector.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
